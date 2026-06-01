@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polar Ice Cream - Daily Sales Dashboard</title>
+    <style>
+/* Polar Ice Cream Daily Sales - Style Sheet */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --bg-primary: #f0f4f8;
+    --bg-secondary: #ffffff;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --primary-color: #0284c7;
+    --primary-light: #e0f2fe;
+    --accent-color: #f97316;
+    --success-color: #10b981;
+    --success-light: #d1fae5;
+    --danger-color: #ef4444;
+    --border-color: #cbd5e1;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --primary-color: #38bdf8;
+    --primary-light: #0c4a6e;
+    --border-color: #334155;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.5;
+    transition: var(--transition);
+}
+
+/* App Layout */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    position: fixed;
+    height: 100vh;
+    z-index: 100;
+    transition: var(--transition);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.brand-logo {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--primary-color), #0369a1);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+}
+
+.brand-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.brand-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-top: -2px;
+}
+
+.menu-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+    background: none;
+    text-align: left;
+    width: 100%;
+}
+
+.menu-item:hover, .menu-item.active {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Main Content Area */
+.main-content {
+    margin-left: 280px;
+    flex: 1;
+    padding: 2rem;
+    max-width: 1600px;
+}
+
+/* Header */
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.page-title h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.page-title p {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid transparent;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0369a1;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-secondary {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.btn-secondary:hover {
+    background-color: var(--bg-primary);
+}
+
+.btn-success {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #059669;
+}
+
+/* Date Picker Input */
+.date-picker-container {
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0.25rem 0.75rem;
+    gap: 0.5rem;
+}
+
+.date-picker-container input {
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    outline: none;
+    cursor: pointer;
+}
+
+/* Theme Toggle */
+.theme-btn {
+    background: none;
+    border: 1px solid var(--border-color);
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.theme-btn:hover {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+}
+
+/* Dashboard Grid */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.metric-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background-color: var(--primary-color);
+}
+
+.metric-card.success::before {
+    background-color: var(--success-color);
+}
+
+.metric-card.danger::before {
+    background-color: var(--danger-color);
+}
+
+.metric-card.warning::before {
+    background-color: var(--accent-color);
+}
+
+.metric-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.metric-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.metric-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+/* Rep Cards Grid */
+.reps-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.reps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.rep-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.rep-card:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-color);
+}
+
+.rep-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.rep-name-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.rep-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.rep-name {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.rep-code {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.rep-status-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-settled {
+    background-color: var(--success-light);
+    color: var(--success-color);
+}
+
+.status-outstanding {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+
+.rep-card-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    background-color: var(--bg-primary);
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+}
+
+.rep-submetric {
+    display: flex;
+    flex-direction: column;
+}
+
+.rep-submetric-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.rep-submetric-value {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* View Sections */
+.view-section {
+    display: none;
+}
+
+.view-section.active {
+    display: block;
+}
+
+/* Interactive Grid View */
+.grid-container-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.grid-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.grid-title h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.grid-tabs {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 1.5rem;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    overflow-x: auto;
+}
+
+.grid-tab {
+    padding: 0.5rem 1.25rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.grid-tab:hover {
+    color: var(--text-primary);
+}
+
+.grid-tab.active {
+    background-color: var(--bg-secondary);
+    color: var(--primary-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    max-height: 600px;
+    position: relative;
+}
+
+.sales-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.sales-table th {
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.sales-table td {
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.875rem;
+}
+
+.sales-table tbody tr:hover {
+    background-color: var(--bg-primary);
+}
+
+/* Inputs in Table Grid */
+.cell-input {
+    width: 80px;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    outline: none;
+    transition: var(--transition);
+}
+
+.cell-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+.cell-input::-webkit-outer-spin-button,
+.cell-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.read-only-cell {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.sell-cell {
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.total-cell {
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+/* Grid Footer Billing section */
+.grid-billing-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background-color: var(--bg-primary);
+    border-top: 1px solid var(--border-color);
+}
+
+.billing-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.billing-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.billing-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.billing-input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 1.125rem;
+    font-weight: 700;
+    outline: none;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.billing-input:focus {
+    border-color: var(--primary-color);
+}
+
+/* Comparison Sheet view */
+.comparison-grid-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.comparison-table-wrapper {
+    overflow-x: auto;
+}
+
+.comp-table {
+    border-collapse: collapse;
+    width: 100%;
+    text-align: left;
+    font-size: 0.75rem;
+}
+
+.comp-table th, .comp-table td {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-color);
+}
+
+.comp-table thead tr:first-child th {
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+}
+
+.comp-table thead tr:nth-child(2) th {
+    background-color: var(--bg-secondary);
+    font-weight: 600;
+}
+
+.comp-table tbody tr:hover {
+    background-color: var(--bg-primary);
+}
+
+/* Invoice view */
+.invoice-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    max-width: 800px;
+    margin: 0 auto 2rem auto;
+    padding: 3rem;
+}
+
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.invoice-logo-area {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.invoice-brand {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0369a1;
+}
+
+.invoice-meta {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.invoice-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.invoice-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.invoice-to h3, .invoice-from h3 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+
+.invoice-to p, .invoice-from p {
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.invoice-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 2rem;
+}
+
+.invoice-table th {
+    border-bottom: 2px solid var(--border-color);
+    padding: 0.75rem 0.5rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: left;
+}
+
+.invoice-table td {
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.invoice-table tr:last-child td {
+    border-bottom: none;
+}
+
+.invoice-summary-box {
+    margin-left: auto;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    background-color: var(--bg-primary);
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+}
+
+.invoice-summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+}
+
+.invoice-summary-row.total {
+    font-size: 1.125rem;
+    font-weight: 700;
+    border-top: 1px solid var(--border-color);
+    padding-top: 0.75rem;
+    color: var(--primary-color);
+}
+
+.invoice-summary-row.dues {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--danger-color);
+}
+
+.invoice-footer {
+    margin-top: 3rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.sig-line {
+    border-top: 1px dashed var(--text-secondary);
+    width: 150px;
+    margin-top: 2rem;
+    text-align: center;
+    padding-top: 0.25rem;
+}
+
+/* Analytics Chart view */
+.charts-card-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.chart-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.chart-card-header {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.chart-wrapper {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}
+
+/* File Upload Drag Drop */
+.upload-area {
+    border: 2px dashed var(--border-color);
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 3rem;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-bottom: 2rem;
+}
+
+.upload-area:hover {
+    border-color: var(--primary-color);
+    background-color: var(--primary-light);
+}
+
+.upload-icon {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+
+.upload-text h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.upload-text p {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+#file-input {
+    display: none;
+}
+
+/* Notifications */
+.notification {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.5rem;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transform: translateY(150%);
+    transition: var(--transition);
+    z-index: 1000;
+    font-weight: 600;
+}
+
+.notification.show {
+    transform: translateY(0);
+}
+
+.notification-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--success-light);
+    color: var(--success-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Print Styles */
+@media print {
+    body {
+        background-color: white;
+        color: black;
+    }
+    .sidebar, .top-header, .grid-tabs, .grid-header, .header-controls, .btn, .theme-btn, .sidebar-footer, .grid-billing-summary {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    .invoice-card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    .main-content {
+        margin-left: 0;
+    }
+    .charts-card-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel Import/Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js for beautiful analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-ice-cream"></i>
+                </div>
+                <div>
+                    <h2 class="brand-name">Polar Sales</h2>
+                    <span class="brand-subtitle">Distributor Hub</span>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="menu-list">
+                    <li>
+                        <button class="menu-item active" onclick="switchView('dashboard')">
+                            <i class="fa-solid fa-chart-pie"></i> Dashboard
+                        </button>
+                    </li>
+                    <li>
+                        <button class="menu-item" onclick="switchView('grid-entry')">
+                            <i class="fa-solid fa-table"></i> Sales Grid Entry
+                        </button>
+                    </li>
+                    <li>
+                        <button class="menu-item" onclick="switchView('comparison')">
+                            <i class="fa-solid fa-columns"></i> Compare Sheet
+                        </button>
+                    </li>
+                    <li>
+                        <button class="menu-item" onclick="switchView('invoices')">
+                            <i class="fa-solid fa-file-invoice-dollar"></i> Rep Invoices
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="date-picker-container">
+                    <i class="fa-solid fa-calendar-days" style="color: var(--primary-color);"></i>
+                    <input type="date" id="selected-date" onchange="loadDateData()">
+                </div>
+                <button class="btn btn-secondary w-full" onclick="importExcelClick()">
+                    <i class="fa-solid fa-file-import"></i> Import Excel
+                </button>
+                <button class="btn btn-primary w-full" onclick="exportToExcel()">
+                    <i class="fa-solid fa-file-excel"></i> Export Excel
+                </button>
+                <button class="theme-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Hidden input for file upload -->
+        <input type="file" id="file-input" accept=".xlsx, .xls" onchange="handleExcelImport(event)">
+
+        <!-- Main Content Panel -->
+        <main class="main-content">
+            <!-- Top bar -->
+            <header class="top-header">
+                <div class="page-title">
+                    <h1 id="view-title">Sales Overview</h1>
+                    <p id="view-subtitle">Monitor and calculate daily Polar Ice Cream distributions</p>
+                </div>
+                <div class="header-controls">
+                    <button class="btn btn-success" onclick="saveToLocalStorage()">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                    </button>
+                </div>
+            </header>
+
+            <!-- SECTION 1: DASHBOARD VIEW -->
+            <section id="dashboard-view" class="view-section active">
+                <!-- Metrics -->
+                <div class="dashboard-grid">
+                    <div class="metric-card">
+                        <span class="metric-title">Gross Sales Value</span>
+                        <span class="metric-value text-primary" id="dash-gross">0.00 Tk</span>
+                        <span class="metric-subtitle"><i class="fa-solid fa-arrow-trend-up" style="color: var(--success-color);"></i> Active Inventory Value</span>
+                    </div>
+                    <div class="metric-card success">
+                        <span class="metric-title">Cash Collected</span>
+                        <span class="metric-value text-success" id="dash-cash">0.00 Tk</span>
+                        <span class="metric-subtitle"><i class="fa-solid fa-wallet" style="color: var(--success-color);"></i> Cash In Hand</span>
+                    </div>
+                    <div class="metric-card warning">
+                        <span class="metric-title">Discounts & Offers</span>
+                        <span class="metric-value text-accent" id="dash-offers">0.00 Tk</span>
+                        <span class="metric-subtitle"><i class="fa-solid fa-tag"></i> Special Rebates</span>
+                    </div>
+                    <div class="metric-card danger">
+                        <span class="metric-title">Total Outstanding Dues</span>
+                        <span class="metric-value text-danger" id="dash-dues">0.00 Tk</span>
+                        <span class="metric-subtitle"><i class="fa-solid fa-triangle-exclamation"></i> Outstanding Balances</span>
+                    </div>
+                </div>
+
+                <!-- Reps Performance Grid -->
+                <h2 class="reps-section-title">Sales Representatives Summary</h2>
+                <div class="reps-grid" id="reps-summary-cards">
+                    <!-- Cards will be dynamically generated by JS -->
+                </div>
+
+                <!-- Analytics Charts -->
+                <div class="charts-card-grid">
+                    <div class="chart-card">
+                        <div class="chart-card-header">Sales Performance by Representative</div>
+                        <div class="chart-wrapper">
+                            <canvas id="repSalesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-header">Top Product Shares</div>
+                        <div class="chart-wrapper">
+                            <canvas id="productShareChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: GRID ENTRY VIEW -->
+            <section id="grid-entry-view" class="view-section">
+                <div class="grid-container-card">
+                    <div class="grid-header">
+                        <div class="grid-title">
+                            <h2 id="active-rep-header-name">Representative: Shopon</h2>
+                            <p style="color: var(--text-secondary); font-size: 0.875rem;">Modify sales, returns, and track dues for the selected representative</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-secondary" onclick="printInvoiceFromGrid()">
+                                <i class="fa-solid fa-print"></i> Print Memo
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Rep Tabs Switcher -->
+                    <div class="grid-tabs" id="rep-entry-tabs">
+                        <!-- Dynamic Tabs will be populated here -->
+                    </div>
+
+                    <!-- Editable Spreadsheet-like Table -->
+                    <div class="table-wrapper">
+                        <table class="sales-table" id="sales-entry-table">
+                            <thead>
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th>Carton Size</th>
+                                    <th style="color: var(--primary-color);">Unit Price (Tk)</th>
+                                    <th style="color: var(--success-color);">Piece Price (Tk)</th>
+                                    <th>Load (Carton)</th>
+                                    <th>Return (Carton)</th>
+                                    <th style="color: var(--success-color);">Sell (Carton)</th>
+                                    <th style="color: var(--primary-color); text-align: right;">Total Sale (Tk)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-entry-tbody">
+                                <!-- Dynamic rows populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Billing Calculations Footer -->
+                    <div class="grid-billing-summary">
+                        <div class="billing-card">
+                            <span class="billing-label">Gross Sales Total</span>
+                            <span class="billing-value text-primary" id="entry-gross">0.00 Tk</span>
+                        </div>
+                        <div class="billing-card">
+                            <span class="billing-label">Special Offer / Deductions (Tk)</span>
+                            <input type="number" class="billing-input" id="entry-offers" value="0" min="0" oninput="calculateBilling()">
+                        </div>
+                        <div class="billing-card">
+                            <span class="billing-label">Cash Received (Tk)</span>
+                            <input type="number" class="billing-input" id="entry-cash-received" value="0" min="0" oninput="calculateBilling()">
+                        </div>
+                        <div class="billing-card">
+                            <span class="billing-label">Outstanding Dues</span>
+                            <span class="billing-value text-danger" id="entry-dues">0.00 Tk</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: COMPARISON VIEW (FULL WIDE SHEET) -->
+            <section id="comparison-view" class="view-section">
+                <div class="comparison-grid-card">
+                    <div class="grid-header">
+                        <div class="grid-title">
+                            <h2>Consolidated Comparison Daily Sales Grid</h2>
+                            <p style="color: var(--text-secondary); font-size: 0.875rem;">Full comparison overview of all six sales representatives</p>
+                        </div>
+                    </div>
+                    <div class="comparison-table-wrapper">
+                        <table class="comp-table" id="comparison-sales-table">
+                            <thead id="comp-thead">
+                                <!-- Dynamic double header populated by JS -->
+                            </thead>
+                            <tbody id="comp-tbody">
+                                <!-- Dynamic consolidated product rows populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: REPRESENTATIVE INVOICES VIEW -->
+            <section id="invoices-view" class="view-section">
+                <!-- Control top header -->
+                <div style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem;" class="btn-print-hide">
+                    <label style="font-weight: 600; align-self: center;">Select Representative:</label>
+                    <select id="invoice-rep-selector" class="cell-input" style="width: 200px;" onchange="generateInvoiceView()">
+                        <!-- Dynamic rep list populated by JS -->
+                    </select>
+                    <button class="btn btn-primary" onclick="window.print()">
+                        <i class="fa-solid fa-print"></i> Print Invoice
+                    </button>
+                </div>
+
+                <!-- Styled print-ready Invoice Card -->
+                <div class="invoice-card" id="invoice-print-card">
+                    <div class="invoice-header">
+                        <div class="invoice-logo-area">
+                            <span class="invoice-brand"><i class="fa-solid fa-ice-cream"></i> Polar Ice Cream</span>
+                            <span style="font-size: 0.875rem; color: var(--text-secondary);">Authorized Sales Distribution Network</span>
+                        </div>
+                        <div class="invoice-meta">
+                            <span class="invoice-title">DAILY SALES MEMO</span>
+                            <span style="font-size: 0.875rem;" id="invoice-date-display">Date: 24/05/2026</span>
+                            <span style="font-size: 0.875rem;" id="invoice-rep-code-display">Rep Code: 218</span>
+                        </div>
+                    </div>
+
+                    <div class="invoice-details">
+                        <div class="invoice-to">
+                            <h3>Bill To Representative</h3>
+                            <p id="invoice-rep-name-display" style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">SHOPON</p>
+                            <p style="color: var(--text-secondary); font-size: 0.875rem;">Polar Sales Representative / Delivery Executive</p>
+                        </div>
+                        <div class="invoice-from">
+                            <h3>Issued By</h3>
+                            <p style="font-size: 1.125rem; font-weight: 700; color: var(--text-primary);">Polar Ice Cream Distributor</p>
+                            <p style="color: var(--text-secondary); font-size: 0.875rem;">Central Hub Office, Dhaka, Bangladesh</p>
+                        </div>
+                    </div>
+
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+                                <th>Product Item</th>
+                                <th style="text-align: center;">Rate (Tk)</th>
+                                <th style="text-align: center;">Load (Carton)</th>
+                                <th style="text-align: center;">Return (Carton)</th>
+                                <th style="text-align: center;">Sell (Carton)</th>
+                                <th style="text-align: right;">Amount (Tk)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-items-tbody">
+                            <!-- Dynamic invoice items rows populated by JS -->
+                        </tbody>
+                    </table>
+
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                        <div class="invoice-notes" style="width: 50%;">
+                            <p style="font-weight: 600; font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase;">Terms & Notes</p>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">This invoice represents daily polar ice cream transactions. Stock must be matched on return. Payments should be cleared daily before reload.</p>
+                            <div class="sig-line">Representative Signature</div>
+                        </div>
+                        <div class="invoice-summary-box">
+                            <div class="invoice-summary-row">
+                                <span>Gross Total Sales:</span>
+                                <span id="inv-gross">0.00 Tk</span>
+                            </div>
+                            <div class="invoice-summary-row">
+                                <span>Discounts / Offers:</span>
+                                <span id="inv-offers">0.00 Tk</span>
+                            </div>
+                            <div class="invoice-summary-row">
+                                <span>Cash Collected:</span>
+                                <span id="inv-cash" style="color: var(--success-color); font-weight: 600;">0.00 Tk</span>
+                            </div>
+                            <div class="invoice-summary-row total dues">
+                                <span>Remaining Dues:</span>
+                                <span id="inv-dues">0.00 Tk</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="invoice-footer">
+                        <span>Thank you for your business.</span>
+                        <span>Polar Sales Hub Digital Billing System v1.0</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="notification" id="toast">
+        <div class="notification-icon">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <span id="toast-message">Data Saved Locally</span>
+    </div>
+
+    <!-- Web App Main Logic file -->
+    <script>
+// Polar Ice Cream Daily Sales Management Application Logic
+
+// 1. Master Product Catalog with Carton Sizes and Unit Prices
+const PRODUCTS_MASTER = [
+    { name: "CHOCOBAR", cartonSize: 24, unitPrice: 710 },
+    { name: "MINI CHOCOBAR", cartonSize: 24, unitPrice: 615 },
+    { name: "LOLLY", cartonSize: 28, unitPrice: 470 },
+    { name: "MALAI", cartonSize: 30, unitPrice: 505 },
+    { name: "SHORMALAI", cartonSize: 24, unitPrice: 512 },
+    { name: "CRUNCHY", cartonSize: 16, unitPrice: 680 },
+    { name: "HAZELNUT", cartonSize: 16, unitPrice: 680 },
+    { name: "ROBUSTO", cartonSize: 12, unitPrice: 1000 },
+    { name: "CUP", cartonSize: 18, unitPrice: 455 },
+    { name: "ROYAL SUNDAE", cartonSize: 12, unitPrice: 460 },
+    { name: "GOOGLY BALL", cartonSize: 20, unitPrice: 595 },
+    { name: "PREMIUM CUP", cartonSize: 12, unitPrice: 610 },
+    { name: "TORNEDO", cartonSize: 12, unitPrice: 504 },
+    { name: "ESSORA", cartonSize: 12, unitPrice: 504 },
+    { name: "VANILA CONE", cartonSize: 12, unitPrice: 504 },
+    { name: "C/D CONE", cartonSize: 12, unitPrice: 610 },
+    { name: "MINI CONE", cartonSize: 24, unitPrice: 820 },
+    { name: "REG 1/2 LTR", cartonSize: 1, unitPrice: 127 },
+    { name: "REG 1 LTR", cartonSize: 1, unitPrice: 238 },
+    { name: "PREMI 1/2 LTR", cartonSize: 1, unitPrice: 170 },
+    { name: "PREMI 1 LTR", cartonSize: 1, unitPrice: 340 },
+    { name: "MANGOMELLOW", cartonSize: 1, unitPrice: 298 },
+    { name: "5 LTR", cartonSize: 1, unitPrice: 1000 }
+];
+
+// 2. Sales Representatives List with Codes
+const REPS = [
+    { id: "shopon", name: "SHOPON", code: "218" },
+    { id: "ruhul", name: "RUHUL", code: "87" },
+    { id: "enayet", name: "ENAYET", code: "79" },
+    { id: "jaman", name: "JAMAN", code: "102" },
+    { id: "babu", name: "BABU", code: "89" },
+    { id: "sumon", name: "SUMON", code: "83" }
+];
+
+// Application State Variables
+let salesData = {};
+let currentDate = "";
+let currentRepId = "shopon";
+let repSalesChart = null;
+let productShareChart = null;
+
+// Initialize Application
+window.addEventListener("DOMContentLoaded", () => {
+    // 1. Initialize Date picker to today's local date
+    const dateInput = document.getElementById("selected-date");
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    currentDate = `${yyyy}-${mm}-${dd}`;
+    dateInput.value = currentDate;
+
+    // 2. Load data from LocalStorage
+    const stored = localStorage.getItem("polar_sales_data");
+    if (stored) {
+        salesData = JSON.parse(stored);
+    }
+
+    // Ensure current date data exists
+    ensureDateDataExists(currentDate);
+
+    // 3. Populate dynamic lists
+    buildRepSelectorList();
+    buildTabs();
+    
+    // 4. Initial Render of views
+    loadDateData();
+});
+
+// Switch Main Dashboard / Grid / Comparison / Invoices views
+function switchView(viewName) {
+    // Toggle active classes on view sections
+    document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+    document.getElementById(`${viewName}-view`).classList.add("active");
+
+    // Toggle active menu items
+    document.querySelectorAll(".menu-item").forEach(btn => btn.classList.remove("active"));
+    const activeBtn = Array.from(document.querySelectorAll(".menu-item")).find(btn => 
+        btn.innerText.toLowerCase().includes(viewName.replace("-", " "))
+    );
+    if (activeBtn) activeBtn.classList.add("active");
+
+    // Set page header titles dynamically
+    const headerTitle = document.getElementById("view-title");
+    const headerSub = document.getElementById("view-subtitle");
+    
+    if (viewName === "dashboard") {
+        headerTitle.innerText = "Sales Overview";
+        headerSub.innerText = "Monitor and calculate daily Polar Ice Cream distributions";
+        renderDashboard();
+    } else if (viewName === "grid-entry") {
+        headerTitle.innerText = "Interactive Grid Entry";
+        headerSub.innerText = "Enter product load, return and calculate representative dues";
+        renderGridEntry();
+    } else if (viewName === "comparison") {
+        headerTitle.innerText = "Consolidated Daily Comparison";
+        headerSub.innerText = "View comparison overview of all six representatives side-by-side";
+        renderComparisonGrid();
+    } else if (viewName === "invoices") {
+        headerTitle.innerText = "Representative Billing Invoice";
+        headerSub.innerText = "View, save, and print professional billing memos";
+        generateInvoiceView();
+    }
+}
+
+// Ensure database entry exists for selected date
+function ensureDateDataExists(date) {
+    if (!salesData[date]) {
+        salesData[date] = {};
+    }
+    REPS.forEach(rep => {
+        if (!salesData[date][rep.id]) {
+            salesData[date][rep.id] = {
+                sales: {},
+                offers: 0,
+                cashReceived: 0,
+                gross: 0,
+                dues: 0
+            };
+            PRODUCTS_MASTER.forEach(prod => {
+                salesData[date][rep.id].sales[prod.name] = {
+                    load: 0,
+                    return: 0,
+                    sell: 0,
+                    total: 0
+                };
+            });
+        }
+    });
+}
+
+// Populate selectors and rep tabs
+function buildRepSelectorList() {
+    const selector = document.getElementById("invoice-rep-selector");
+    selector.innerHTML = "";
+    REPS.forEach(rep => {
+        const opt = document.createElement("option");
+        opt.value = rep.id;
+        opt.innerText = rep.name;
+        selector.appendChild(opt);
+    });
+}
+
+function buildTabs() {
+    const tabsContainer = document.getElementById("rep-entry-tabs");
+    tabsContainer.innerHTML = "";
+    REPS.forEach(rep => {
+        const tab = document.createElement("button");
+        tab.className = `grid-tab ${rep.id === currentRepId ? 'active' : ''}`;
+        tab.innerText = rep.name;
+        tab.onclick = () => switchRepTab(rep.id);
+        tabsContainer.appendChild(tab);
+    });
+}
+
+function switchRepTab(repId) {
+    currentRepId = repId;
+    document.querySelectorAll(".grid-tab").forEach(tab => {
+        if (tab.innerText === REPS.find(r => r.id === repId).name) {
+            tab.classList.add("active");
+        } else {
+            tab.classList.remove("active");
+        }
+    });
+    
+    // Update Active header
+    const repName = REPS.find(r => r.id === repId).name;
+    document.getElementById("active-rep-header-name").innerText = `Representative: ${repName}`;
+    
+    renderGridEntry();
+}
+
+// Load date data on Date Picker change
+function loadDateData() {
+    currentDate = document.getElementById("selected-date").value;
+    if (!currentDate) return;
+    
+    ensureDateDataExists(currentDate);
+    
+    // Perform overall recalculation of billing values to sync everything
+    recalculateAllRepsForDate(currentDate);
+    
+    // Refresh current view
+    const activeSection = document.querySelector(".view-section.active").id;
+    if (activeSection === "dashboard-view") {
+        renderDashboard();
+    } else if (activeSection === "grid-entry-view") {
+        renderGridEntry();
+    } else if (activeSection === "comparison-view") {
+        renderComparisonGrid();
+    } else if (activeSection === "invoices-view") {
+        generateInvoiceView();
+    }
+}
+
+// Recalculate sales for ALL reps on selected date
+function recalculateAllRepsForDate(date) {
+    REPS.forEach(rep => {
+        const repData = salesData[date][rep.id];
+        let repGross = 0;
+        
+        PRODUCTS_MASTER.forEach(prod => {
+            const item = repData.sales[prod.name];
+            item.sell = Math.max(0, item.load - item.return);
+            item.total = Math.round(item.sell * prod.unitPrice * 100) / 100;
+            repGross += item.total;
+        });
+        
+        repData.gross = Math.round(repGross * 100) / 100;
+        repData.dues = Math.max(0, repData.gross - repData.offers - repData.cashReceived);
+    });
+}
+
+// Render Dashboard Overview Page
+function renderDashboard() {
+    let totalGross = 0;
+    let totalCash = 0;
+    let totalOffers = 0;
+    let totalDues = 0;
+
+    const repSummaries = document.getElementById("reps-summary-cards");
+    repSummaries.innerHTML = "";
+
+    const dateData = salesData[currentDate];
+    const repChartLabels = [];
+    const repChartSales = [];
+    const categoryTotals = {};
+
+    REPS.forEach(rep => {
+        const data = dateData[rep.id];
+        totalGross += data.gross;
+        totalCash += data.cashReceived;
+        totalOffers += data.offers;
+        totalDues += data.dues;
+
+        repChartLabels.push(rep.name);
+        repChartSales.push(data.gross);
+
+        // Aggregate product categories for chart
+        PRODUCTS_MASTER.forEach(prod => {
+            const sellQty = data.sales[prod.name].sell;
+            const category = getProductCategory(prod.name);
+            if (!categoryTotals[category]) categoryTotals[category] = 0;
+            categoryTotals[category] += sellQty;
+        });
+
+        // Add summary card
+        const isSettled = data.dues <= 0;
+        const card = document.createElement("div");
+        card.className = "rep-card";
+        card.onclick = () => {
+            switchRepTab(rep.id);
+            switchView("grid-entry");
+        };
+        card.innerHTML = `
+            <div class="rep-card-header">
+                <div class="rep-name-container">
+                    <div class="rep-avatar">${rep.name[0]}</div>
+                    <div>
+                        <div class="rep-name">${rep.name}</div>
+                        <div class="rep-code">ID: ${rep.code}</div>
+                    </div>
+                </div>
+                <span class="rep-status-badge ${isSettled ? 'status-settled' : 'status-outstanding'}">
+                    ${isSettled ? 'Settled' : 'Has Dues'}
+                </span>
+            </div>
+            <div class="rep-card-metrics">
+                <div class="rep-submetric">
+                    <span class="rep-submetric-label">Gross Sales</span>
+                    <span class="rep-submetric-value">${data.gross.toLocaleString()} Tk</span>
+                </div>
+                <div class="rep-submetric">
+                    <span class="rep-submetric-label">Cash Paid</span>
+                    <span class="rep-submetric-value text-success">${data.cashReceived.toLocaleString()} Tk</span>
+                </div>
+                <div class="rep-submetric" style="margin-top: 0.5rem;">
+                    <span class="rep-submetric-label">Offers/Rebates</span>
+                    <span class="rep-submetric-value text-accent">${data.offers.toLocaleString()} Tk</span>
+                </div>
+                <div class="rep-submetric" style="margin-top: 0.5rem;">
+                    <span class="rep-submetric-label">Dues Owed</span>
+                    <span class="rep-submetric-value text-danger">${data.dues.toLocaleString()} Tk</span>
+                </div>
+            </div>
+        `;
+        repSummaries.appendChild(card);
+    });
+
+    // Populate overall metric cards
+    document.getElementById("dash-gross").innerText = `${totalGross.toLocaleString()} Tk`;
+    document.getElementById("dash-cash").innerText = `${totalCash.toLocaleString()} Tk`;
+    document.getElementById("dash-offers").innerText = `${totalOffers.toLocaleString()} Tk`;
+    document.getElementById("dash-dues").innerText = `${totalDues.toLocaleString()} Tk`;
+
+    // Render / Update Dashboard charts
+    renderDashboardCharts(repChartLabels, repChartSales, categoryTotals);
+}
+
+// Categorize products for analytics
+function getProductCategory(prodName) {
+    if (prodName.includes("BAR") || prodName.includes("LOLLY") || prodName.includes("MALAI") || prodName === "CRUNCHY" || prodName === "HAZELNUT" || prodName === "ROBUSTO") {
+        return "Sticks";
+    } else if (prodName.includes("CONE")) {
+        return "Cones";
+    } else if (prodName.includes("CUP") || prodName.includes("SUNDAE") || prodName === "GOOGLY BALL") {
+        return "Cups";
+    } else if (prodName.includes("LTR") || prodName === "MANGOMELLOW" || prodName === "5 LTR") {
+        return "Tubs";
+    }
+    return "Other";
+}
+
+// Initialize and render ChartJS
+function renderDashboardCharts(repLabels, repSales, categoryTotals) {
+    // 1. Rep Sales Performance Chart
+    const repCtx = document.getElementById("repSalesChart").getContext("2d");
+    if (repSalesChart) {
+        repSalesChart.destroy();
+    }
+    
+    // CSS themes check for chart colors
+    const isDark = document.body.parentElement.getAttribute("data-theme") === "dark";
+    const textColor = isDark ? "#cbd5e1" : "#1e293b";
+    const gridColor = isDark ? "#334155" : "#f1f5f9";
+
+    repSalesChart = new Chart(repCtx, {
+        type: "bar",
+        data: {
+            labels: repLabels,
+            datasets: [{
+                label: "Gross Sales (Tk)",
+                data: repSales,
+                backgroundColor: "rgba(2, 132, 199, 0.8)",
+                borderColor: "#0284c7",
+                borderWidth: 2,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { padding: 12 }
+            },
+            scales: {
+                y: {
+                    grid: { color: gridColor },
+                    ticks: { color: textColor }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: textColor }
+                }
+            }
+        }
+    });
+
+    // 2. Product Share Chart (Pie)
+    const prodCtx = document.getElementById("productShareChart").getContext("2d");
+    if (productShareChart) {
+        productShareChart.destroy();
+    }
+
+    const catLabels = Object.keys(categoryTotals);
+    const catValues = Object.values(categoryTotals);
+
+    productShareChart = new Chart(prodCtx, {
+        type: "doughnut",
+        data: {
+            labels: catLabels,
+            datasets: [{
+                data: catValues,
+                backgroundColor: [
+                    "#0284c7", // Sticks - cyan
+                    "#f97316", // Cones - orange
+                    "#10b981", // Cups - green
+                    "#a855f7", // Tubs - purple
+                    "#64748b"  // Other - slate
+                ],
+                borderWidth: 2,
+                borderColor: isDark ? "#1e293b" : "#ffffff"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: { color: textColor, boxWidth: 15, padding: 15 }
+                }
+            }
+        }
+    });
+}
+
+// Render Spreadsheet entry grid for active rep
+function renderGridEntry() {
+    const tbody = document.getElementById("sales-entry-tbody");
+    tbody.innerHTML = "";
+
+    const repData = salesData[currentDate][currentRepId];
+
+    PRODUCTS_MASTER.forEach(prod => {
+        const item = repData.sales[prod.name];
+        const piecePrice = prod.unitPrice / prod.cartonSize;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td style="font-weight: 600;">${prod.name}</td>
+            <td><span class="read-only-cell">${prod.cartonSize}</span></td>
+            <td><span class="read-only-cell">${prod.unitPrice} Tk</span></td>
+            <td><span class="read-only-cell" style="color: var(--success-color); font-weight: 500;">${piecePrice.toFixed(2)} Tk</span></td>
+            <td>
+                <input type="number" class="cell-input" min="0" step="any" value="${item.load}" 
+                    onchange="updateCell('${prod.name}', 'load', this.value)">
+            </td>
+            <td>
+                <input type="number" class="cell-input" min="0" step="any" value="${item.return}" 
+                    onchange="updateCell('${prod.name}', 'return', this.value)">
+            </td>
+            <td><span class="sell-cell" id="sell-${prod.name}">${parseFloat(item.sell.toFixed(3))}</span></td>
+            <td style="text-align: right; font-weight: 700; color: var(--primary-color);">
+                <span id="total-${prod.name}">${item.total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span> Tk
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+
+    // Load overall billing inputs
+    document.getElementById("entry-offers").value = repData.offers;
+    document.getElementById("entry-cash-received").value = repData.cashReceived;
+
+    calculateBilling();
+}
+
+// Update specific spreadsheet cells in grid
+function updateCell(prodName, field, value) {
+    const val = Math.max(0, parseFloat(value) || 0);
+    const repData = salesData[currentDate][currentRepId];
+    const item = repData.sales[prodName];
+    const prod = PRODUCTS_MASTER.find(p => p.name === prodName);
+
+    item[field] = val;
+    item.sell = Math.max(0, item.load - item.return);
+    item.total = Math.round(item.sell * prod.unitPrice * 100) / 100;
+
+    // Update cells in DOM immediately
+    document.getElementById(`sell-${prodName}`).innerText = parseFloat(item.sell.toFixed(3));
+    document.getElementById(`total-${prodName}`).innerText = item.total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+    calculateBilling();
+}
+
+// Live calculation of representative overall bills
+function calculateBilling() {
+    const repData = salesData[currentDate][currentRepId];
+    
+    // 1. Recalculate gross
+    let gross = 0;
+    PRODUCTS_MASTER.forEach(prod => {
+        gross += repData.sales[prod.name].total;
+    });
+    repData.gross = Math.round(gross * 100) / 100;
+
+    // 2. Fetch input discounts and cash paid
+    repData.offers = Math.max(0, parseFloat(document.getElementById("entry-offers").value) || 0);
+    repData.cashReceived = Math.max(0, parseFloat(document.getElementById("entry-cash-received").value) || 0);
+
+    // 3. Compute remaining dues
+    repData.dues = Math.max(0, repData.gross - repData.offers - repData.cashReceived);
+
+    // Update Billing UI totals
+    document.getElementById("entry-gross").innerText = `${repData.gross.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk`;
+    document.getElementById("entry-dues").innerText = `${repData.dues.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk`;
+}
+
+// Render Print Invoices Section
+function generateInvoiceView() {
+    const selector = document.getElementById("invoice-rep-selector");
+    const selectedRepId = selector.value || "shopon";
+    const rep = REPS.find(r => r.id === selectedRepId);
+    
+    const repData = salesData[currentDate][selectedRepId];
+
+    // Format Date beautifully
+    const dateParts = currentDate.split("-");
+    const formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+
+    // Fill Header
+    document.getElementById("invoice-date-display").innerText = `Date: ${formattedDate}`;
+    document.getElementById("invoice-rep-code-display").innerText = `Rep Code: ${rep.code}`;
+    document.getElementById("invoice-rep-name-display").innerText = rep.name;
+
+    // Build Invoice Items Table
+    const tbody = document.getElementById("invoice-items-tbody");
+    tbody.innerHTML = "";
+
+    let hasItems = false;
+    PRODUCTS_MASTER.forEach(prod => {
+        const item = repData.sales[prod.name];
+        if (item.sell > 0) {
+            hasItems = true;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${prod.name}</td>
+                <td style="text-align: center;">${prod.unitPrice.toFixed(2)} Tk (Carton)</td>
+                <td style="text-align: center;">${parseFloat(item.load.toFixed(3))}</td>
+                <td style="text-align: center;">${parseFloat(item.return.toFixed(3))}</td>
+                <td style="text-align: center; font-weight: 700;">${parseFloat(item.sell.toFixed(3))}</td>
+                <td style="text-align: right; font-weight: 700;">${item.total.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk</td>
+            `;
+            tbody.appendChild(tr);
+        }
+    });
+
+    if (!hasItems) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 2rem;">No items sold for this representative on this date.</td>
+            </tr>
+        `;
+    }
+
+    // Set totals at bottom
+    document.getElementById("inv-gross").innerText = `${repData.gross.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk`;
+    document.getElementById("inv-offers").innerText = `${repData.offers.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk`;
+    document.getElementById("inv-cash").innerText = `${repData.cashReceived.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk`;
+    document.getElementById("inv-dues").innerText = `${repData.dues.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk`;
+}
+
+function printInvoiceFromGrid() {
+    document.getElementById("invoice-rep-selector").value = currentRepId;
+    switchView("invoices");
+    setTimeout(() => {
+        window.print();
+    }, 300);
+}
+
+// Render Comparison Full Width Spreadsheet
+function renderComparisonGrid() {
+    const thead = document.getElementById("comp-thead");
+    const tbody = document.getElementById("comp-tbody");
+
+    // 1. Render Double Header Rows
+    thead.innerHTML = "";
+    
+    // Row 1: Representative Names
+    const tr1 = document.createElement("tr");
+    const thProdMain = document.createElement("th");
+    thProdMain.colSpan = 2;
+    thProdMain.innerText = "POLAR PRODUCT CATALOG";
+    tr1.appendChild(thProdMain);
+
+    REPS.forEach(rep => {
+        const thRep = document.createElement("th");
+        thRep.colSpan = 3;
+        thRep.innerText = `${rep.name} (${rep.code})`;
+        tr1.appendChild(thRep);
+    });
+    thead.appendChild(tr1);
+
+    // Row 2: Sub-headers (Load, Return, Sell)
+    const tr2 = document.createElement("tr");
+    tr2.innerHTML = `
+        <th>Product Name</th>
+        <th style="color: var(--primary-color);">Carton Price</th>
+    `;
+    REPS.forEach(() => {
+        tr2.innerHTML += `
+            <th style="color: var(--text-secondary);">Load</th>
+            <th style="color: var(--text-secondary);">Return</th>
+            <th style="font-weight: 700; color: var(--success-color);">Sell</th>
+        `;
+    });
+    thead.appendChild(tr2);
+
+    // 2. Render Products Rows
+    tbody.innerHTML = "";
+    PRODUCTS_MASTER.forEach(prod => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td style="font-weight: 600;">${prod.name}</td>
+            <td style="color: var(--success-color); font-weight: 600;">${prod.unitPrice.toFixed(2)} Tk</td>
+        `;
+
+        REPS.forEach(rep => {
+            const item = salesData[currentDate][rep.id].sales[prod.name];
+            tr.innerHTML += `
+                <td style="text-align: center;">${item.load || ""}</td>
+                <td style="text-align: center;">${item.return || ""}</td>
+                <td style="text-align: center; font-weight: 700; background-color: var(--primary-light); color: var(--primary-color);">
+                    ${item.sell || ""}
+                </td>
+            `;
+        });
+        tbody.appendChild(tr);
+    });
+
+    // Add Calculation Summary rows at bottom of comparison sheet
+    // Gross Row
+    const trGross = document.createElement("tr");
+    trGross.style.fontWeight = "700";
+    trGross.style.backgroundColor = "var(--bg-primary)";
+    trGross.innerHTML = `
+        <td colspan="2">TOTAL GROSS SALES (Tk)</td>
+    `;
+    REPS.forEach(rep => {
+        const repGross = salesData[currentDate][rep.id].gross;
+        trGross.innerHTML += `<td colspan="3" style="text-align: center; color: var(--primary-color);">${repGross.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk</td>`;
+    });
+    tbody.appendChild(trGross);
+
+    // Offer Row
+    const trOffer = document.createElement("tr");
+    trOffer.style.fontWeight = "700";
+    trOffer.innerHTML = `
+        <td colspan="2">OFFER / DEDUCTION (Tk)</td>
+    `;
+    REPS.forEach(rep => {
+        const repOffer = salesData[currentDate][rep.id].offers;
+        trOffer.innerHTML += `<td colspan="3" style="text-align: center; color: var(--accent-color);">${repOffer.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk</td>`;
+    });
+    tbody.appendChild(trOffer);
+
+    // Cash Paid Row
+    const trCash = document.createElement("tr");
+    trCash.style.fontWeight = "700";
+    trCash.innerHTML = `
+        <td colspan="2">CASH RECEIVED (Tk)</td>
+    `;
+    REPS.forEach(rep => {
+        const repCash = salesData[currentDate][rep.id].cashReceived;
+        trCash.innerHTML += `<td colspan="3" style="text-align: center; color: var(--success-color);">${repCash.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk</td>`;
+    });
+    tbody.appendChild(trCash);
+
+    // Outstanding Dues Row
+    const trDues = document.createElement("tr");
+    trDues.style.fontWeight = "800";
+    trDues.style.backgroundColor = "var(--primary-light)";
+    trDues.innerHTML = `
+        <td colspan="2" style="color: var(--danger-color);">OUTSTANDING DUES (Tk)</td>
+    `;
+    REPS.forEach(rep => {
+        const repDues = salesData[currentDate][rep.id].dues;
+        trDues.innerHTML += `<td colspan="3" style="text-align: center; color: var(--danger-color);">${repDues.toLocaleString(undefined, {minimumFractionDigits: 2})} Tk</td>`;
+    });
+    tbody.appendChild(trDues);
+}
+
+// Save Changes locally to LocalStorage
+function saveToLocalStorage() {
+    localStorage.setItem("polar_sales_data", JSON.stringify(salesData));
+    showToast("Sales Calculations Saved Locally");
+}
+
+// Display beautiful user toast notification
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    document.getElementById("toast-message").innerText = message;
+    toast.classList.add("show");
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}
+
+// Dark/Light Theme Switching
+function toggleTheme() {
+    const root = document.documentElement;
+    const currentTheme = root.getAttribute("data-theme") || "light";
+    const nextTheme = currentTheme === "light" ? "dark" : "light";
+    
+    root.setAttribute("data-theme", nextTheme);
+    
+    // Toggle button icon
+    const themeBtnIcon = document.querySelector(".theme-btn i");
+    if (nextTheme === "dark") {
+        themeBtnIcon.className = "fa-solid fa-sun";
+    } else {
+        themeBtnIcon.className = "fa-solid fa-moon";
+    }
+
+    // Refresh charts to match colors
+    const activeSection = document.querySelector(".view-section.active").id;
+    if (activeSection === "dashboard-view") {
+        renderDashboard();
+    }
+}
+
+// Export Spreadsheet to beautiful XLSX using SheetJS
+function exportToExcel() {
+    // 1. Construct multi-column nested arrays
+    const sheetData = [];
+
+    // Header 1: Rep Names
+    const row1 = ["Products", "UNIT PRICE", "Load", "Return", "Sell"];
+    REPS.forEach((rep, index) => {
+        if (index > 0) {
+            row1.push("Products", "UNIT PRICE", "Load", "Return", "Sell");
+        }
+    });
+    
+    // Title Rep labels (manually mapping columns)
+    const titlesRow = new Array(row1.length).fill("");
+    titlesRow[0] = "SHOPON";
+    titlesRow[5] = "RUHUL";
+    titlesRow[10] = "ENAYET";
+    titlesRow[15] = "JAMAN";
+    titlesRow[20] = "BABU";
+    titlesRow[25] = "SUMON";
+
+    sheetData.push(titlesRow);
+    sheetData.push(row1);
+
+    // Product rows (Rows 3 to 25)
+    PRODUCTS_MASTER.forEach(prod => {
+        const prodRow = [];
+        REPS.forEach(rep => {
+            const item = salesData[currentDate][rep.id].sales[prod.name];
+            prodRow.push(
+                prod.name,
+                prod.unitPrice,
+                item.load || "",
+                item.return || "",
+                item.sell || ""
+            );
+        });
+        sheetData.push(prodRow);
+    });
+
+    // Blank Spacer rows matching original sheet template
+    sheetData.push(new Array(row1.length).fill(""));
+    sheetData.push(new Array(row1.length).fill(""));
+
+    // Total Sale Row (Row 28)
+    const totalSaleRow = new Array(row1.length).fill("");
+    REPS.forEach((rep, idx) => {
+        totalSaleRow[idx * 5] = "TOTAL SALE";
+        totalSaleRow[idx * 5 + 4] = salesData[currentDate][rep.id].gross;
+    });
+    sheetData.push(totalSaleRow);
+
+    // Offer Row (Row 29)
+    const offerRow = new Array(row1.length).fill("");
+    REPS.forEach((rep, idx) => {
+        offerRow[idx * 5] = "OFFER";
+        offerRow[idx * 5 + 4] = salesData[currentDate][rep.id].offers;
+    });
+    sheetData.push(offerRow);
+
+    // Dues Row (Row 30)
+    const duesRow = new Array(row1.length).fill("");
+    REPS.forEach((rep, idx) => {
+        duesRow[idx * 5] = "DUES";
+        duesRow[idx * 5 + 4] = salesData[currentDate][rep.id].dues;
+    });
+    sheetData.push(duesRow);
+
+    // Cash Received Row (Row 31)
+    const cashRow = new Array(row1.length).fill("");
+    REPS.forEach((rep, idx) => {
+        cashRow[idx * 5] = "CASH RECEIVED";
+        cashRow[idx * 5 + 4] = salesData[currentDate][rep.id].cashReceived;
+    });
+    sheetData.push(cashRow);
+
+    // 2. Build Worksheet & Workbook
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(sheetData);
+
+    // 3. Apply grid formatting (merges)
+    ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }, // SHOPON title
+        { s: { r: 0, c: 5 }, e: { r: 0, c: 9 } }, // RUHUL title
+        { s: { r: 0, c: 10 }, e: { r: 0, c: 14 } }, // ENAYET title
+        { s: { r: 0, c: 15 }, e: { r: 0, c: 19 } }, // JAMAN title
+        { s: { r: 0, c: 20 }, e: { r: 0, c: 24 } }, // BABU title
+        { s: { r: 0, c: 25 }, e: { r: 0, c: 29 } }  // SUMON title
+    ];
+
+    XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+    
+    // Save/Download Excel file
+    XLSX.writeFile(wb, `DAILY_SALES_${currentDate}.xlsx`);
+    showToast("Excel Export Completed");
+}
+
+function importExcelClick() {
+    document.getElementById("file-input").click();
+}
+
+// Import & parse Excel using SheetJS client-side parser
+function handleExcelImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        
+        // Load first sheet
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        
+        // Convert to array grid
+        const grid = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+        
+        if (grid.length < 3) {
+            alert("Uploaded Excel sheet format not recognized. Please make sure it matches the DAILY SALES template.");
+            return;
+        }
+
+        // Loop through reps to extract columns from parsed grid
+        REPS.forEach((rep, repIdx) => {
+            const colStartIdx = repIdx * 5;
+            
+            // Extract Load and Return cells (from Row 3 to 25 in Excel - index 2 to 24 in grid)
+            PRODUCTS_MASTER.forEach((prod, prodIdx) => {
+                const rowIdx = prodIdx + 2; // Rows start at Row 3 (index 2)
+                const gridRow = grid[rowIdx];
+                
+                if (gridRow) {
+                    const loadVal = parseFloat(gridRow[colStartIdx + 2]) || 0;
+                    const returnVal = parseFloat(gridRow[colStartIdx + 3]) || 0;
+                    
+                    const item = salesData[currentDate][rep.id].sales[prod.name];
+                    item.load = loadVal;
+                    item.return = returnVal;
+                }
+            });
+
+            // Extract summary values at bottom
+            // TOTAL SALE is usually Row 28 (index 27)
+            // OFFER is Row 29 (index 28)
+            // DUES is Row 30 (index 29)
+            // CASH RECEIVED is Row 31 (index 30)
+            const offerRow = grid[28];
+            const cashRow = grid[30];
+
+            if (offerRow) {
+                salesData[currentDate][rep.id].offers = parseFloat(offerRow[colStartIdx + 4]) || 0;
+            }
+            if (cashRow) {
+                salesData[currentDate][rep.id].cashReceived = parseFloat(cashRow[colStartIdx + 4]) || 0;
+            }
+        });
+
+        // Recalculate calculations
+        recalculateAllRepsForDate(currentDate);
+        
+        // Save to local storage
+        saveToLocalStorage();
+        
+        // Reload dashboard
+        switchView("dashboard");
+        showToast("Excel Import Successful");
+    };
+    reader.readAsArrayBuffer(file);
+    
+    // Clear input
+    event.target.value = "";
+}
+
+</script>
+</body>
+</html>
